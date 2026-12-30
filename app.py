@@ -1,16 +1,19 @@
 """app.py — punto di ingresso: avvio, home e smistamento tra le sezioni.
 
 File dell'app (tutti nella stessa cartella):
-  app.py       -> questo file (home + routing)
-  core.py      -> lingua, grafica, roster atleti, funzioni condivise
-  datajump.py  -> sezione DataJump
-  dataload.py  -> sezione DataLoad
-  pliche.py    -> sezione Pliche Cutanee
+  app.py          -> questo file (home + routing)
+  core.py         -> lingua, grafica, roster atleti, funzioni condivise
+  datajump.py     -> sezione DataJump
+  dataload.py     -> sezione DataLoad
+  pliche.py       -> sezione Pliche Cutanee
+  externalload.py -> sezione External Load (carico esterno Overtraq e ACWR)
+  matchdays.py    -> date delle partite lette dal sito della Lega Volley
 """
 from core import *
 from datajump import render as render_datajump
 from dataload import render as render_dataload
 from pliche import render as render_pliche
+from externalload import render as render_externalload
 
 # Pagina, grafica, lingua, sessione e parametri URL (?atleta=..., ?lang=...)
 allowed_athletes = setup_app()
@@ -34,7 +37,7 @@ def render_home():
       unsafe_allow_html=True,
   )
 
-  col_card1, col_card2, col_card3 = st.columns(3)
+  col_card1, col_card2, col_card3, col_card4 = st.columns(4)
   with col_card1:
     if st.button(
         "🚀\n\nDataJump\n\nMonitoraggio Salti, Elevazione & Fasce",
@@ -59,6 +62,14 @@ def render_home():
     ):
       st.session_state.page = "pliche"
       st.rerun()
+  with col_card4:
+    if st.button(
+        "📈\n\nExternal Load\n\nCarico Esterno, ACWR & Stato Atleti",
+        key="btn_ext",
+        use_container_width=True,
+    ):
+      st.session_state.page = "externalload"
+      st.rerun()
 
 
 # ==============================================================================
@@ -72,6 +83,5 @@ elif st.session_state.page == "dataload":
   render_dataload(allowed_athletes)
 elif st.session_state.page == "pliche":
   render_pliche(allowed_athletes)
-
-
-
+elif st.session_state.page == "externalload":
+  render_externalload(allowed_athletes)
